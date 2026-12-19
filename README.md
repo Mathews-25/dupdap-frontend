@@ -200,3 +200,6 @@ Notes:
 
 <!-- handsoff-issue-982 -->
 - #982: performance: Recharts imported as a full bundle — 200KB+ added to every analytics page load
+
+<!-- handsoff-issue-986 -->
+- #986: performance: dashboard pages do not use React.memo on expensive child components — full re-renders on every state change
