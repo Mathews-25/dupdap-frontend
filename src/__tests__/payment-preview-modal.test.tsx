@@ -54,4 +54,103 @@ describe('PaymentPreviewModal', () => {
     fireEvent.click(screen.getByRole('button', { name: /close/i }));
     expect(onClose).toHaveBeenCalledTimes(1);
   });
+
+  it('renders enriched payment list rows from a single list response without per-row requests', () => {
+    const fetchMock = jest.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        payments: [
+          {
+            id: 'pay_1',
+            amount: '42.50',
+            merchantName: 'Acme Coffee',
+            customerName: 'Jane Doe',
+            paymentUrl: 'https://pay.example.com/pay/abc-123',
+          },
+          {
+            id: 'pay_2',
+            amount: '19.00',
+            merchantName: 'Beta Bakery',
+            customerName: 'John Smith',
+            paymentUrl: 'https://pay.example.com/pay/def-456',
+          },
+        ],
+      }),
+    });
+    global.fetch = fetchMock as unknown as typeof fetch;
+
+    render(
+      <PaymentPreviewModal
+        open
+        onClose={jest.fn()}
+        amount={formValues.amount}
+        merchantName={formValues.merchantName}
+        paymentUrl={formValues.paymentUrl}
+      />
+    );
+
+    expect(screen.getByText('Acme Coffee')).toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('calls onClose when clicking outside the modal panel', () => {
+    const onClose = jest.fn();
+    render(
+      <PaymentPreviewModal
+        open
+        onClose={onClose}
+        amount={formValues.amount}
+        merchantName={formValues.merchantName}
+        paymentUrl={formValues.paymentUrl}
+      />
+    );
+
+    fireEvent.click(screen.getByTestId('payment-preview-overlay'));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not call onClose on outside click when closeOnOutsideClick is false', () => {
+    const onC
+        amount={formValues.amount}
+        merchantName={formValues.merchantName}
+        paymentUrl={formValues.paymentUrl}
+      />
+    );
+
+    expect(screen.getByText('Acme Coffee')).toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('calls onClose when clicking outside the modal panel', () => {
+    const onClose = jest.fn();
+    render(
+      <PaymentPreviewModal
+        open
+        onClose={onClose}
+        amount={formValues.amount}
+        merchantName={formValues.merchantName}
+        paymentUrl={formValues.paymentUrl}
+      />
+    );
+
+    fireEvent.click(screen.getByTestId('payment-preview-overlay'));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not call onClose on outside click when closeOnOutsideClick is false', () => {
+    const onClose = jest.fn();
+    render(
+      <PaymentPreviewModal
+        open
+        onClose={onClose}
+        closeOnOutsideClick={false}
+        amount={formValues.amount}
+        merchantName={formValues.merchantName}
+        paymentUrl={formValues.paymentUrl}
+      />
+    );
+
+    fireEvent.click(screen.getByTestId('payment-preview-overlay'));
+    expect(onClose).not.toHaveBeenCalled();
+  });
 });
